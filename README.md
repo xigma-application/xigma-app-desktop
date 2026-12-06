@@ -23,15 +23,16 @@ If an app's port is already taken, its Vite dev server is running, and the tab s
 
 ## How it fits together
 
-| Piece        | Where                           | What it does                                                                          |
-| ------------ | ------------------------------- | ------------------------------------------------------------------------------------- |
-| Main process | `src/main/index.ts`             | Window, single instance, `xigma://` deep links, IPC                                   |
-| Tabs         | `src/main/tabs/TabManager.ts`   | Tab bar view plus one `WebContentsView` per tab: open, close, reopen, switch          |
-| App servers  | `src/main/server`               | `http://localhost:<port>` serves `resources/apps/<app>`, SPA fallback to `index.html` |
-| Menu         | `src/main/menu/buildAppMenu.ts` | Figma-like menu bar: tabs, windows, view scale, Troubleshooting                       |
-| Tab bar      | `src/renderer/tabBar`           | Home, file tabs, `+`                                                                  |
-| New tab page | `src/renderer/newTab`           | File types to start a new file, search and recents                                    |
-| Bridges      | `src/preload`                   | `window.xigmaShell` for the shell pages, `window.xigmaDesktop` for the apps           |
+| Piece        | Where                                                | What it does                                                                           |
+| ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Main process | `src/main/index.ts`                                  | Window, single instance, `xigma://` deep links, IPC                                    |
+| Tabs         | `src/main/tabs/TabManager.ts`                        | Tab bar view plus one `WebContentsView` per tab: open, close, reopen, switch           |
+| App servers  | `src/main/server`                                    | `http://localhost:<port>` serves `resources/apps/<app>`, SPA fallback to `index.html`  |
+| Menu         | `src/main/menu/buildAppMenu.ts`                      | Figma-like menu bar: tabs, windows, view scale, Troubleshooting                        |
+| Tab bar      | `src/renderer/tabBar`                                | Home, file tabs, `+`                                                                   |
+| Tabs list    | `src/main/tabs/TabsMenu.ts`, `src/renderer/tabsMenu` | Popup at the right of the tab bar: search tabs (⇧⌘Y), open tabs, recently closed (⇧⌘T) |
+| New tab page | `src/renderer/newTab`                                | File types to start a new file, search and recents                                     |
+| Bridges      | `src/preload`                                        | `window.xigmaShell` for the shell pages, `window.xigmaDesktop` for the apps            |
 
 A link from one app into a tool app (design, jam, slides…) opens a new tab. Files and sign-in navigate inside their tab,
 so Home -> sign-in -> Home stays in one tab. Other web links open in the system browser.
@@ -68,7 +69,6 @@ in xigma-app-shared once the apps start using it.
 
 ## Not done yet
 
-- Tabs list popup (search tabs, recently closed) at the right of the tab bar
 - Recents on the new tab page, from the files server
 - Signing, notarization and auto-update
 - Local fonts through the bridge

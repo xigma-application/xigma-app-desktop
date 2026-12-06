@@ -1,33 +1,24 @@
-import path from 'node:path';
-import { type BaseWindow, shell, WebContentsView } from 'electron';
+import { type BaseWindow, shell, type WebContentsView } from 'electron';
 
 import { IPC } from '../../shared/constants';
 import { type TAppName, type TTabKind, type TTabsState, type TTabState } from '../../shared/types';
+import { APP_PRELOAD, NEW_TAB_PAGE, SHELL_PRELOAD, TAB_BAR_PAGE } from './constants';
+import { createView } from './createView';
+import { TabsMenu } from './TabsMenu';
 import { getAppUrl, getUrlApp } from './utils/getAppUrl';
 import { getNextActiveId } from './utils/getNextActiveId';
-import { opensInNewTab } from './utils/opensInNewTab';
+import { getRecentlyClosed } from './utils/getRecentlyClosed';
 import { getTabBarBounds, getTabViewBounds } from './utils/getTabViewBounds';
+import { opensInNewTab } from './utils/opensInNewTab';
 
 type TTab = TTabState & { view: WebContentsView; url: string };
 
-type TClosedTab = { kind: TTabKind; app: TAppName | null; url: string };
-
-const DIST = path.join(__dirname, '..');
-const SHELL_PRELOAD = path.join(DIST, 'preload', 'shell.js');
-const APP_PRELOAD = path.join(DIST, 'preload', 'app.js');
-const NEW_TAB_PAGE = path.join(DIST, 'renderer', 'newTab', 'index.html');
-const TAB_BAR_PAGE = path.join(DIST, 'renderer', 'tabBar', 'index.html');
-const BACKGROUND = '#1e1e1e';
-
-const createView = (preload: string): WebContentsView => {
-  const view = new WebContentsView({ webPreferences: { contextIsolation: true, nodeIntegration: false, preload, sandbox: true } });
-  view.setBackgroundColor(BACKGROUND);
-  return view;
-};
+type TClosedTab = { kind: TTabKind; app: TAppName | null; title: string; url: string };
 
 // One window: the tab bar view on top and one view per tab below it, as in Figma desktop.
 export class TabManager {
   private readonly tabBar = createView(SHELL_PRELOAD);
+  private readonly tabsMenu: TabsMenu;
   private tabs: TTab[] = [];
   private closed: TClosedTab[] = [];
   private activeId = -1;
@@ -37,6 +28,7 @@ export class TabManager {
     this.window.contentView.addChildView(this.tabBar);
     this.tabBar.webContents.loadFile(TAB_BAR_PAGE);
     this.tabBar.webContents.on('did-finish-load', () => this.publish());
+    this.tabsMenu = new TabsMenu(window, () => this.publish());
     this.window.on('resize', () => this.layout());
     this.layout();
   }
@@ -65,7 +57,7 @@ export class TabManager {
       this.window.contentView.addChildView(tab.view);
       this.window.contentView.addChildView(this.tabBar);
       this.layout();
-      tab.view.webContents.focus();
+      this.focusActive(tab);
       this.publish();
     }
   }
@@ -79,7 +71,7 @@ export class TabManager {
         this.activeId,
       );
       this.tabs = this.tabs.filter((candidate) => candidate.id !== id);
-      this.closed.push({ app: tab.app, kind: tab.kind, url: tab.view.webContents.getURL() || tab.url });
+      this.closed.push({ app: tab.app, kind: tab.kind, title: tab.title, url: tab.view.webContents.getURL() || tab.url });
       this.window.contentView.removeChildView(tab.view);
       tab.view.webContents.close();
       this.activate(this.activeId);
@@ -90,11 +82,28 @@ export class TabManager {
     this.close(this.activeId);
   }
 
-  reopenClosed(): void {
-    const last = this.closed.pop();
-    if (last) {
-      this.add(last.kind, last.app, last.url);
+  // The newest closed tab by default, or the one at a stack index picked in the tabs menu.
+  reopenClosed(index = this.closed.length - 1): void {
+    const [entry] = this.closed.splice(index, 1);
+    if (entry) {
+      this.add(entry.kind, entry.app, entry.url);
     }
+  }
+
+  toggleTabsMenu(): void {
+    this.tabsMenu.toggle();
+  }
+
+  showTabsMenu(): void {
+    this.tabsMenu.show();
+  }
+
+  closeTabsMenu(): void {
+    this.tabsMenu.close();
+  }
+
+  resizeTabsMenu(contentHeight: number): void {
+    this.tabsMenu.resize(contentHeight);
   }
 
   selectRelative(step: number): void {
@@ -160,6 +169,15 @@ export class TabManager {
     }
   }
 
+  // While the tabs menu is open it keeps focus and stays on top, so closing tabs from it leaves it open.
+  private focusActive(tab: TTab): void {
+    if (this.tabsMenu.open) {
+      this.tabsMenu.show();
+      return;
+    }
+    tab.view.webContents.focus();
+  }
+
   private update(tab: TTab, patch: Partial<TTabState>): void {
     Object.assign(tab, patch);
     this.publish();
@@ -172,14 +190,18 @@ export class TabManager {
       tab.view.setVisible(tab.id === this.activeId);
       tab.view.setBounds(getTabViewBounds({ height, width }));
     });
+    this.tabsMenu.layout();
   }
 
   private publish(): void {
     const state: TTabsState = {
       activeId: this.activeId,
+      closed: getRecentlyClosed(this.closed),
+      isTabsMenuOpen: this.tabsMenu.open,
       platform: process.platform,
       tabs: this.tabs.map(({ app, id, isLoading, kind, title }) => ({ app, id, isLoading, kind, title })),
     };
     this.tabBar.webContents.send(IPC.tabsState, state);
+    this.tabsMenu.publish(state);
   }
 }

@@ -133,3 +133,20 @@ body {
 .TabBar__drag {
   flex: 1;
 }
+
+.TabBar__tabs-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  app-region: no-drag;
+}
+
+.TabBar__tabs-list:hover,
+.TabBar__tabs-list--open {
+  background: var(--tab-hover);
+  color: var(--text);
+}

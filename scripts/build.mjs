@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'dist');
-const RENDERER_PAGES = ['tabBar', 'newTab'];
+const RENDERER_PAGES = ['tabBar', 'tabsMenu', 'newTab'];
 
 const nodeBundle = (entry, outfile) =>
   build({
@@ -32,7 +32,7 @@ const rendererBundle = (page) =>
 const copyRendererStatic = (page) =>
   cp(path.join(ROOT, 'src/renderer', page), path.join(OUT, 'renderer', page), {
     recursive: true,
-    filter: (source) => !source.endsWith('.ts'),
+    filter: (source) => !source.endsWith('.ts') && !source.endsWith('/utils'),
   });
 
 await rm(OUT, { recursive: true, force: true });

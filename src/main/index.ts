@@ -53,6 +53,10 @@ const registerIpc = (): void => {
   ipcMain.on(IPC.closeTab, (_event, id: number) => tabs?.close(id));
   ipcMain.on(IPC.openNewTab, () => tabs?.openNewTab());
   ipcMain.on(IPC.openApp, (_event, target: TAppName, appPath?: string) => tabs?.openApp(target, appPath));
+  ipcMain.on(IPC.reopenClosed, (_event, index: number) => tabs?.reopenClosed(index));
+  ipcMain.on(IPC.toggleTabsMenu, () => tabs?.toggleTabsMenu());
+  ipcMain.on(IPC.closeTabsMenu, () => tabs?.closeTabsMenu());
+  ipcMain.on(IPC.resizeTabsMenu, (_event, height: number) => tabs?.resizeTabsMenu(height));
 };
 
 const focusOrCreateWindow = (): void => {

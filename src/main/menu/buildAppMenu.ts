@@ -38,6 +38,7 @@ export const buildAppMenu = (tabs: TabManager): void => {
         { type: 'separator' },
         { accelerator: 'Ctrl+Shift+Tab', click: () => tabs.selectRelative(-1), label: 'Select Previous Tab' },
         { accelerator: 'Ctrl+Tab', click: () => tabs.selectRelative(1), label: 'Select Next Tab' },
+        { accelerator: 'CmdOrCtrl+Shift+Y', click: () => tabs.showTabsMenu(), label: 'Search Tabs' },
       ],
     },
     {

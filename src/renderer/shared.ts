@@ -6,6 +6,11 @@ declare global {
   }
 }
 
+export const HOME_ICON =
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></svg>';
+export const TABS_LIST_ICON =
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M2.5 6.5h11"/></svg>';
+
 export const APP_LABELS: Record<TAppName, { label: string; color: string }> = {
   auth: { color: '#8c8c8c', label: 'Sign in' },
   buzz: { color: '#e8c400', label: 'Buzz' },

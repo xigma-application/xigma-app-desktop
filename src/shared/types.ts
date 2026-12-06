@@ -10,19 +10,34 @@ export type TTabState = {
   isLoading: boolean;
 };
 
+export type TClosedTabState = {
+  // Position in the closed stack, passed back to reopen exactly this tab.
+  index: number;
+  kind: TTabKind;
+  app: TAppName | null;
+  title: string;
+};
+
 export type TTabsState = {
   tabs: TTabState[];
   activeId: number;
+  closed: TClosedTabState[];
+  isTabsMenuOpen: boolean;
   platform: NodeJS.Platform;
 };
 
-// Exposed to the tab bar and the new tab page as window.xigmaShell.
+// Exposed to the shell's own pages (tab bar, tabs menu, new tab page) as window.xigmaShell.
 export type TXigmaShell = {
   onTabsState: (listener: (state: TTabsState) => void) => void;
+  onTabsMenuOpened: (listener: () => void) => void;
   activateTab: (id: number) => void;
   closeTab: (id: number) => void;
+  reopenClosed: (index: number) => void;
   openNewTab: () => void;
   openApp: (app: TAppName, path?: string) => void;
+  toggleTabsMenu: () => void;
+  closeTabsMenu: () => void;
+  resizeTabsMenu: (height: number) => void;
 };
 
 // Exposed to every app tab as window.xigmaDesktop.

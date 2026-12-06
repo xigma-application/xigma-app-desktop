@@ -1,0 +1,152 @@
+:root {
+  color-scheme: dark;
+  --panel: #2c2c2c;
+  --input: #383838;
+  --row-hover: #383838;
+  --row-active: #4a4573;
+  --border: #444444;
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font:
+    12px/1.3 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  user-select: none;
+}
+
+/* Plain CSS, no Sass: BEM elements are flat selectors, since native nesting can't join `&__x`. */
+.TabsMenu {
+  display: flex;
+  flex-direction: column;
+  max-height: 100vh;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow-y: auto;
+}
+
+.TabsMenu__search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--input);
+  color: var(--text-muted);
+}
+
+.TabsMenu__search-icon {
+  flex: none;
+}
+
+.TabsMenu__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.TabsMenu__shortcut,
+.TabsMenu__row-shortcut {
+  flex: none;
+  color: var(--text-muted);
+  font: inherit;
+}
+
+.TabsMenu__section {
+  padding-top: 8px;
+}
+
+.TabsMenu__section + .TabsMenu__section {
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.TabsMenu__section[hidden],
+.TabsMenu__empty[hidden] {
+  display: none;
+}
+
+.TabsMenu__heading {
+  margin: 4px 8px 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.TabsMenu__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.TabsMenu__row:hover {
+  background: var(--row-hover);
+}
+
+.TabsMenu__row--active,
+.TabsMenu__row--active:hover {
+  background: var(--row-active);
+}
+
+.TabsMenu__icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.TabsMenu__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.TabsMenu__close {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  line-height: 18px;
+  text-align: center;
+}
+
+.TabsMenu__close:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.TabsMenu__empty {
+  margin: 12px 8px 4px;
+  color: var(--text-muted);
+}

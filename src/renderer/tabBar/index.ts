@@ -1,19 +1,11 @@
 import { type TTabsState, type TTabState } from '../../shared/types';
-import { APP_LABELS } from '../shared';
-
-const HOME_ICON =
-  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></svg>';
+import { APP_LABELS, HOME_ICON, TABS_LIST_ICON } from '../shared';
+import { getTabTitle } from '../utils/getTabTitle';
 
 const tabBar = document.getElementById('tab-bar') as HTMLElement;
 const tabsRoot = document.getElementById('tabs') as HTMLElement;
 const newTabButton = document.getElementById('new-tab') as HTMLButtonElement;
-
-const getTitle = (tab: TTabState): string => {
-  if (tab.kind === 'newTab') {
-    return 'New tab';
-  }
-  return tab.title || (tab.app ? APP_LABELS[tab.app].label : 'Untitled');
-};
+const tabsListButton = document.getElementById('tabs-list') as HTMLButtonElement;
 
 const createCloseButton = (tab: TTabState): HTMLSpanElement => {
   const close = document.createElement('span');
@@ -39,7 +31,7 @@ const fillTab = (button: HTMLButtonElement, tab: TTabState): void => {
   icon.style.background = tab.app ? APP_LABELS[tab.app].color : 'transparent';
   const title = document.createElement('span');
   title.className = 'TabBar__title';
-  title.textContent = getTitle(tab);
+  title.textContent = getTabTitle(tab);
   button.append(icon, title, createCloseButton(tab));
 };
 
@@ -50,7 +42,7 @@ const createTab = (tab: TTabState, activeId: number): HTMLButtonElement => {
   button.className = 'TabBar__tab';
   button.classList.toggle('TabBar__tab--active', tab.id === activeId);
   button.setAttribute('aria-selected', String(tab.id === activeId));
-  button.title = getTitle(tab);
+  button.title = getTabTitle(tab);
   button.addEventListener('click', () => window.xigmaShell.activateTab(tab.id));
   button.addEventListener('auxclick', (event) => {
     if (event.button === 1) {
@@ -61,10 +53,14 @@ const createTab = (tab: TTabState, activeId: number): HTMLButtonElement => {
   return button;
 };
 
-const render = ({ tabs, activeId, platform }: TTabsState): void => {
+const render = ({ tabs, activeId, platform, isTabsMenuOpen }: TTabsState): void => {
   tabBar.dataset.platform = platform;
   tabsRoot.replaceChildren(...tabs.map((tab) => createTab(tab, activeId)));
+  tabsListButton.classList.toggle('TabBar__tabs-list--open', isTabsMenuOpen);
+  tabsListButton.setAttribute('aria-expanded', String(isTabsMenuOpen));
 };
 
+tabsListButton.innerHTML = TABS_LIST_ICON;
+tabsListButton.addEventListener('click', () => window.xigmaShell.toggleTabsMenu());
 newTabButton.addEventListener('click', () => window.xigmaShell.openNewTab());
 window.xigmaShell.onTabsState(render);

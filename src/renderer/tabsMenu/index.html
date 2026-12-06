@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <title>Tabs</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="TabsMenu" id="menu">
+      <label class="TabsMenu__search">
+        <svg class="TabsMenu__search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="m10.5 10.5 3 3" />
+        </svg>
+        <input class="TabsMenu__input" id="search" type="text" placeholder="Search tabs" aria-label="Search tabs" />
+        <kbd class="TabsMenu__shortcut" id="search-shortcut"></kbd>
+      </label>
+      <section class="TabsMenu__section" id="open-section">
+        <h2 class="TabsMenu__heading">Tabs in this window</h2>
+        <div class="TabsMenu__list" id="open-list"></div>
+      </section>
+      <section class="TabsMenu__section" id="closed-section">
+        <h2 class="TabsMenu__heading">Recently closed</h2>
+        <div class="TabsMenu__list" id="closed-list"></div>
+      </section>
+      <p class="TabsMenu__empty" id="empty">No matching tabs</p>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>

@@ -2,12 +2,19 @@ import { type TAppName } from './types';
 
 export const DEEP_LINK_SCHEME = 'xigma';
 export const TAB_BAR_HEIGHT = 40;
+export const TABS_MENU_WIDTH = 300;
+export const RECENTLY_CLOSED_LIMIT = 10;
 export const IPC = {
   activateTab: 'tabs:activate',
   closeTab: 'tabs:close',
+  closeTabsMenu: 'tabs-menu:close',
   openApp: 'tabs:open-app',
   openNewTab: 'tabs:new',
+  reopenClosed: 'tabs:reopen-closed',
+  resizeTabsMenu: 'tabs-menu:resize',
+  tabsMenuOpened: 'tabs-menu:opened',
   tabsState: 'tabs:state',
+  toggleTabsMenu: 'tabs-menu:toggle',
 } as const;
 
 // Same ports as DEV_PORTS in @xigma/utils (xigma-app-shared): the apps reach each other, the API and
