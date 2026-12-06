@@ -14,7 +14,7 @@ const nodeBundle = (entry, outfile) =>
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    external: ['electron', 'electron-updater'],
+    external: ['electron'],
     sourcemap: true,
   });
 

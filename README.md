@@ -82,22 +82,27 @@ with `toDesktopLink(url)`, both from `@xigma/utils` in xigma-app-shared, which a
 | `npm start`                                   | Build and run                                                   |
 | `npm run build`                               | Bundle main, preloads and shell pages into `dist/` with esbuild |
 | `npm run build:apps`                          | Build the apps in development mode into `resources/apps`        |
-| `npm run dist:mac` / `dist:win`               | Package installers with electron-builder into `release/`        |
+| `npm run dist:mac` / `dist:win`               | Build the app locally into `release/` (see below)               |
 | `npm test` / `test:coverage`                  | Unit tests (vitest)                                             |
 | `npm run typecheck` / `lint` / `format:check` | TypeScript, oxlint, oxfmt                                       |
 
-## Releasing
+## Building the app
 
-`npm run dist:mac` / `dist:win` build the installers into `release/`: a dmg and zip for Apple silicon and Intel, an NSIS
-installer for Windows x64 and arm64, plus `latest*.yml` for updates. What they need from the environment:
+The app is built locally and never published: no Apple notarization, no update server.
 
-| Variable                                                   | For                                                                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `CSC_LINK`, `CSC_KEY_PASSWORD`                             | the signing certificate (.p12, path or base64) and its password; without them the build is unsigned |
-| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | notarization on macOS (hardened runtime, `build/entitlements.mac.plist`)                            |
-| `XIGMA_UPDATE_URL`                                         | the address the installed app checks for updates; serve the contents of `release/` there            |
+```bash
+npm run build:apps   # the apps, in development mode
+npm run dist:mac     # release/mac-arm64/Xigma.app (or mac/ on Intel) and a dmg
+npm run dist:win     # on Windows: an NSIS installer in release/
+```
 
-The app checks that address at start and every 4 hours (packaged builds only), downloads an update in the background
-and installs it on quit; **Check for Updates…** sits in the app menu on macOS and under Help › Troubleshooting on
-Windows. `.github/workflows/release.yml` does the same on a `v*` tag on macOS and Windows runners, given the secrets
-listed at its top, and keeps the installers as the run's artifacts.
+On macOS the app is signed ad hoc (`identity: "-"`, no hardened runtime), which Apple silicon needs to run a modified
+Electron bundle. Copy `Xigma.app` to Applications and open it. A copy that came from another Mac through a download or
+AirDrop carries the quarantine flag, so macOS calls it damaged; clear the flag once:
+
+```bash
+xattr -cr /Applications/Xigma.app
+```
+
+The dev build (`npm start`) and the packaged app share their data folder and single-instance lock, so only one of them
+runs at a time.

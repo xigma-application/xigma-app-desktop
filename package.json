@@ -8,8 +8,8 @@
     "build:apps": "node scripts/build-apps.mjs",
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",
-    "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -41,25 +41,11 @@
     "mac": {
       "category": "public.app-category.graphics-design",
       "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
+        "dmg",
+        "dir"
       ],
-      "hardenedRuntime": true,
-      "gatekeeperAssess": false,
-      "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist",
+      "identity": "-",
+      "hardenedRuntime": false,
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Xigma uses the microphone for voice chat in files.",
         "NSCameraUsageDescription": "Xigma uses the camera for video in voice chat."
@@ -67,13 +53,7 @@
     },
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
+        "nsis"
       ]
     },
     "directories": {
@@ -84,13 +64,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
-    },
-    "publish": [
-      {
-        "provider": "generic",
-        "url": "${env.XIGMA_UPDATE_URL}"
-      }
-    ]
+    }
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -103,8 +77,5 @@
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.11"
   }
 }

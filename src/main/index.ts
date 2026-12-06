@@ -14,7 +14,6 @@ import { handlePermissions } from './permissions/handlePermissions';
 import { startAppServers } from './server/startAppServers';
 import { loadTabs } from './tabs/session/tabsStore';
 import { TabManager } from './tabs/TabManager';
-import { startUpdates } from './updates/updates';
 
 const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : path.join(__dirname, '..', '..', 'resources', 'apps');
 
@@ -122,7 +121,6 @@ const startApp = async (): Promise<void> => {
   handlePermissions();
   registerIpc();
   await createMainWindow();
-  startUpdates();
 };
 
 if (app.requestSingleInstanceLock()) {
