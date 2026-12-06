@@ -1,5 +1,5 @@
 // Renders build/icon.png (1024 px, the macOS icon grid) from icon.html and build/logo.svg, then build/icon.icns, and the
-// menu bar icons (a black silhouette of the mark, which macOS tints as a template image; with a dot for unread).
+// menu bar icons (the mark in outline, which macOS tints as a template image; with a dot for unread).
 // Run: npx electron scripts/icon/render-icon.cjs
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -12,9 +12,27 @@ const ICONSET = path.join(ROOT, 'build', 'icon.iconset');
 const SIZES = [16, 32, 128, 256, 512];
 const TRAY_DIR = path.join(ROOT, 'src', 'main', 'notifications', 'assets');
 const TRAY_SIZE = 18;
-const DOT_MASK =
-  '<defs><mask id="dot"><rect width="16" height="16" fill="#fff"/><circle cx="13.2" cy="2.8" r="3.9" fill="#000"/></mask></defs><g mask="url(#dot)">';
-const DOT = '</g><circle cx="13.2" cy="2.8" r="2.5" fill="#000"/>';
+// The menu bar glyph is the mark drawn as outlines, Figma-style: the five base shapes (the overlaps are left out),
+// stroked thin with room around them so it sits at the weight of the other menu bar icons.
+const MAIN_FILLS = ['#0297FD', '#6A2CF7', '#FE8F02', '#F01A25', '#00BA68'];
+const STROKE = 1.1;
+const PAD = 1.8;
+const DOT = { cx: 15.4, cy: 0.6, r: 2.6, ring: 1.4 };
+
+const toGlyph = (svg, withDot) => {
+  const shapes = [...svg.matchAll(/<path d="([^"]+)" fill="(#[0-9A-Fa-f]+)"/g)].filter(([, , fill]) =>
+    MAIN_FILLS.includes(fill.toUpperCase()),
+  );
+  const outlines = shapes
+    .map(([, d]) => `<path d="${d}" fill="none" stroke="#000" stroke-width="${STROKE}" stroke-linejoin="round"/>`)
+    .join('');
+  const box = `${-PAD} ${-PAD} ${16 + 2 * PAD} ${16 + 2 * PAD}`;
+  const hole = `<circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r + DOT.ring}" fill="#000"/>`;
+  const body = withDot
+    ? `<defs><mask id="dot"><rect x="-4" y="-4" width="24" height="24" fill="#fff"/>${hole}</mask></defs><g mask="url(#dot)">${outlines}</g><circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r}" fill="#000"/>`
+    : outlines;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`;
+};
 
 const writeIconset = (image) => {
   fs.rmSync(ICONSET, { force: true, recursive: true });
@@ -30,13 +48,8 @@ const writeIconset = (image) => {
   fs.rmSync(ICONSET, { force: true, recursive: true });
 };
 
-const toSilhouette = (svg, withDot) => {
-  const black = svg.replace(/fill="#[0-9A-Fa-f]{3,8}"/g, 'fill="#000"');
-  return withDot ? black.replace(/(<svg[^>]*>)/, `$1${DOT_MASK}`).replace('</svg>', `${DOT}</svg>`) : black;
-};
-
 const renderTray = async (window, name, withDot) => {
-  const svg = toSilhouette(fs.readFileSync(path.join(ROOT, 'build', 'logo.svg'), 'utf8'), withDot);
+  const svg = toGlyph(fs.readFileSync(path.join(ROOT, 'build', 'logo.svg'), 'utf8'), withDot);
   const html = `<html><body style="margin:0;background:transparent"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" style="width:${TRAY_SIZE * 4}px;height:${TRAY_SIZE * 4}px;display:block"></body></html>`;
   await window.loadURL(`data:text/html;base64,${Buffer.from(html).toString('base64')}`);
   await new Promise((resolve) => setTimeout(resolve, 200));
