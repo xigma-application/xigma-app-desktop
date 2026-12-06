@@ -40,8 +40,8 @@ so Home -> sign-in -> Home stays in one tab. Other web links open in the system 
 ### Signing in with Google
 
 Google refuses OAuth inside embedded web views, so as in Figma desktop the shell opens "Continue with Google" in the
-system browser. It adds `desktop=<challenge>` (PKCE) to the auth server's start url; after Google the browser is sent
-to `xigma://auth?code=…`, and the shell trades that code plus its verifier at `POST localhost:7800/v1/desktop/exchange`
+system browser. It adds `desktop=<challenge>` (PKCE) to the auth server's start url; after Google the browser lands on
+the sign-in app's "You're signed in" page (`localhost:7725/desktop`), which opens `xigma://auth?code=…`, and the shell trades that code plus its verifier at `POST localhost:7800/v1/desktop/exchange`
 for a session of its own, then reloads the tabs. Email and password sign-in stays in the tab. Needs the desktop
 handoff in xigma-server-auth.
 
