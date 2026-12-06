@@ -5,6 +5,8 @@ import { isGoogleStart } from '../auth/utils/isGoogleStart';
 import { type TAppName, type TTabKind, type TTabsState, type TTabState } from '../../shared/types';
 import { APP_PRELOAD, NEW_TAB_PAGE, SHELL_PRELOAD, TAB_BAR_PAGE } from './constants';
 import { createView } from './createView';
+import { saveTabs } from './session/tabsStore';
+import { type TSavedTabs } from './session/types';
 import { TabsMenu } from './TabsMenu';
 import { getAppUrl, getUrlApp } from './utils/getAppUrl';
 import { getNextActiveId } from './utils/getNextActiveId';
@@ -44,6 +46,12 @@ export class TabManager {
       return;
     }
     this.add('home', 'files', getAppUrl('files'));
+  }
+
+  // The tabs of the last run, in their order, on the pages they were on.
+  restore({ tabs, activeIndex }: TSavedTabs): void {
+    tabs.forEach(({ kind, url }) => this.add(kind, kind === 'newTab' ? null : getUrlApp(url), kind === 'newTab' ? NEW_TAB_PAGE : url));
+    this.activate(this.tabs[activeIndex]?.id ?? this.activeId);
   }
 
   openNewTab(): void {
@@ -234,5 +242,18 @@ export class TabManager {
     };
     this.tabBar.webContents.send(IPC.tabsState, state);
     this.tabsMenu.publish(state);
+    this.save();
+  }
+
+  private save(): void {
+    if (this.tabs.length > 0) {
+      saveTabs({
+        activeIndex: Math.max(
+          0,
+          this.tabs.findIndex((tab) => tab.id === this.activeId),
+        ),
+        tabs: this.tabs.map((tab) => ({ kind: tab.kind, url: tab.kind === 'newTab' ? '' : tab.view.webContents.getURL() || tab.url })),
+      });
+    }
   }
 }

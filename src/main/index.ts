@@ -10,7 +10,9 @@ import { TEAM_STORAGE_KEY } from './files/constants';
 import { createFile, fetchRecents } from './files/filesApi';
 import { getFileUrl } from './files/utils/getFileUrl';
 import { buildAppMenu } from './menu/buildAppMenu';
+import { handlePermissions } from './permissions/handlePermissions';
 import { startAppServers } from './server/startAppServers';
+import { loadTabs } from './tabs/session/tabsStore';
 import { TabManager } from './tabs/TabManager';
 
 const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : path.join(__dirname, '..', '..', 'resources', 'apps');
@@ -46,7 +48,16 @@ const queueOrOpenLink = (link: string): void => {
   pendingLinks.push(link);
 };
 
-const createMainWindow = (): void => {
+const openStartTabs = async (manager: TabManager): Promise<void> => {
+  const saved = await loadTabs();
+  if (saved) {
+    manager.restore(saved);
+    return;
+  }
+  manager.openHome();
+};
+
+const createMainWindow = async (): Promise<void> => {
   const window = new BaseWindow({
     backgroundColor: '#1e1e1e',
     height: 900,
@@ -59,7 +70,7 @@ const createMainWindow = (): void => {
   });
   tabs = new TabManager(window, (url) => googleSignIn.start(url));
   buildAppMenu(tabs);
-  tabs.openHome();
+  await openStartTabs(tabs);
   pendingLinks.splice(0).forEach(openDeepLink);
   window.on('closed', () => {
     tabs = null;
@@ -93,7 +104,7 @@ const focusOrCreateWindow = (): void => {
     window.focus();
     return;
   }
-  createMainWindow();
+  void createMainWindow();
 };
 
 // Unpackaged (npm start) the OS must launch Electron with this app's folder, or xigma:// opens a bare Electron.
@@ -107,8 +118,9 @@ const registerProtocolClient = (): void => {
 
 const startApp = async (): Promise<void> => {
   await startAppServers(APPS_ROOT);
+  handlePermissions();
   registerIpc();
-  createMainWindow();
+  await createMainWindow();
 };
 
 if (app.requestSingleInstanceLock()) {

@@ -45,6 +45,17 @@ to `xigma://auth?code=…`, and the shell trades that code plus its verifier at 
 for a session of its own, then reloads the tabs. Email and password sign-in stays in the tab. Needs the desktop
 handoff in xigma-server-auth.
 
+### Tabs across restarts
+
+Open tabs, the pages they are on and the active one are kept in `tabs.json` in the app's user data folder and come back
+on the next start. Home always comes first; tabs whose url is no longer one of the apps are dropped.
+
+### Permissions
+
+Electron grants every permission when nothing decides, so the shell decides: only the apps on their localhost ports get
+local fonts (`window.queryLocalFonts()` for the font picker, no prompt), the clipboard, full screen, microphone and
+camera, pointer lock and notifications. Everything else, and every other page, is refused.
+
 ### Deep links
 
 `xigma://design/file/abc?node=1` opens `http://localhost:7710/file/abc?node=1` in a new tab.
@@ -78,5 +89,3 @@ in xigma-app-shared once the apps start using it.
 ## Not done yet
 
 - Signing, notarization and auto-update
-- Local fonts through the bridge
-- Restoring tabs after a restart
