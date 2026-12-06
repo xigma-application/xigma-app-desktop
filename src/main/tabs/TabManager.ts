@@ -1,6 +1,7 @@
 import { type BaseWindow, shell, type WebContents, type WebContentsView } from 'electron';
 
 import { IPC } from '../../shared/constants';
+import { isGoogleStart } from '../auth/utils/isGoogleStart';
 import { type TAppName, type TTabKind, type TTabsState, type TTabState } from '../../shared/types';
 import { APP_PRELOAD, NEW_TAB_PAGE, SHELL_PRELOAD, TAB_BAR_PAGE } from './constants';
 import { createView } from './createView';
@@ -24,7 +25,10 @@ export class TabManager {
   private activeId = -1;
   private nextId = 1;
 
-  constructor(private readonly window: BaseWindow) {
+  constructor(
+    private readonly window: BaseWindow,
+    private readonly onGoogleStart: (url: string) => void,
+  ) {
     this.window.contentView.addChildView(this.tabBar);
     this.tabBar.webContents.loadFile(TAB_BAR_PAGE);
     this.tabBar.webContents.on('did-finish-load', () => this.publish());
@@ -172,7 +176,7 @@ export class TabManager {
       return { action: 'deny' };
     });
     webContents.on('will-navigate', (event, url) => {
-      if (opensInNewTab(tab.app, url)) {
+      if (isGoogleStart(url) || opensInNewTab(tab.app, url)) {
         event.preventDefault();
         this.openExternalOrApp(url);
       }
@@ -181,6 +185,10 @@ export class TabManager {
   }
 
   private openExternalOrApp(url: string): void {
+    if (isGoogleStart(url)) {
+      this.onGoogleStart(url);
+      return;
+    }
     const app = getUrlApp(url);
     if (app) {
       const { pathname, search, hash } = new URL(url);

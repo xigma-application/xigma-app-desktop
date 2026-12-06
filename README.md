@@ -37,6 +37,14 @@ If an app's port is already taken, its Vite dev server is running, and the tab s
 A link from one app into a tool app (design, jam, slides…) opens a new tab. Files and sign-in navigate inside their tab,
 so Home -> sign-in -> Home stays in one tab. Other web links open in the system browser.
 
+### Signing in with Google
+
+Google refuses OAuth inside embedded web views, so as in Figma desktop the shell opens "Continue with Google" in the
+system browser. It adds `desktop=<challenge>` (PKCE) to the auth server's start url; after Google the browser is sent
+to `xigma://auth?code=…`, and the shell trades that code plus its verifier at `POST localhost:7800/v1/desktop/exchange`
+for a session of its own, then reloads the tabs. Email and password sign-in stays in the tab. Needs the desktop
+handoff in xigma-server-auth.
+
 ### Deep links
 
 `xigma://design/file/abc?node=1` opens `http://localhost:7710/file/abc?node=1` in a new tab.

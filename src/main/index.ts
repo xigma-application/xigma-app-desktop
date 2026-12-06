@@ -3,6 +3,8 @@ import { app, BaseWindow, ipcMain, type WebContents } from 'electron';
 
 import { DEEP_LINK_SCHEME, IPC } from '../shared/constants';
 import { type TAppName, type TFileKind, type TRecentFile } from '../shared/types';
+import { GoogleSignIn } from './auth/GoogleSignIn';
+import { parseAuthCallback } from './auth/utils/parseAuthCallback';
 import { parseDeepLink } from './deepLink/utils/parseDeepLink';
 import { TEAM_STORAGE_KEY } from './files/constants';
 import { createFile, fetchRecents } from './files/filesApi';
@@ -16,7 +18,20 @@ const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : pa
 let tabs: TabManager | null = null;
 const pendingLinks: string[] = [];
 
+const finishSignIn = (): void => {
+  BaseWindow.getAllWindows()[0]?.focus();
+  tabs?.reloadAll();
+};
+
+const googleSignIn = new GoogleSignIn(finishSignIn);
+
+// xigma://auth carries the Google sign-in back from the browser; any other xigma:// link opens an app.
 const openDeepLink = (link: string): void => {
+  const code = parseAuthCallback(link);
+  if (code) {
+    void googleSignIn.finish(code);
+    return;
+  }
   const target = parseDeepLink(link);
   if (target && tabs) {
     tabs.openApp(target.app, target.path);
@@ -42,7 +57,7 @@ const createMainWindow = (): void => {
     trafficLightPosition: { x: 14, y: 13 },
     width: 1440,
   });
-  tabs = new TabManager(window);
+  tabs = new TabManager(window, (url) => googleSignIn.start(url));
   buildAppMenu(tabs);
   tabs.openHome();
   pendingLinks.splice(0).forEach(openDeepLink);
@@ -81,6 +96,15 @@ const focusOrCreateWindow = (): void => {
   createMainWindow();
 };
 
+// Unpackaged (npm start) the OS must launch Electron with this app's folder, or xigma:// opens a bare Electron.
+const registerProtocolClient = (): void => {
+  if (process.defaultApp && process.argv[1]) {
+    app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
+    return;
+  }
+  app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+};
+
 const startApp = async (): Promise<void> => {
   await startAppServers(APPS_ROOT);
   registerIpc();
@@ -88,7 +112,8 @@ const startApp = async (): Promise<void> => {
 };
 
 if (app.requestSingleInstanceLock()) {
-  app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+  registerProtocolClient();
+  process.argv.filter((arg) => arg.startsWith(`${DEEP_LINK_SCHEME}://`)).forEach(queueOrOpenLink);
   app.on('open-url', (event, link) => {
     event.preventDefault();
     queueOrOpenLink(link);

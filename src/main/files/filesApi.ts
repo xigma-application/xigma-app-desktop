@@ -1,24 +1,7 @@
-import { net } from 'electron';
-
 import { type TFileKind, type TRecentFile, type TRecentsResult } from '../../shared/types';
+import { request } from '../http/request';
 import { API_SERVER_URL, AUTH_SERVER_URL } from './constants';
 import { toRecentFiles } from './utils/toRecentFiles';
-
-type TResponse = { status: number; data: unknown };
-
-const NETWORK_ERROR: TResponse = { data: null, status: 0 };
-
-// net.fetch runs in the main process with the window's session, so the sign-in cookie set by the
-// auth server on localhost goes along, as it does for the apps' own fetch(..., { credentials: 'include' }).
-const request = async (url: string, init: RequestInit = {}): Promise<TResponse> => {
-  try {
-    const response = await net.fetch(url, { ...init, credentials: 'include' });
-    const text = await response.text();
-    return { data: text ? JSON.parse(text) : null, status: response.status };
-  } catch {
-    return NETWORK_ERROR;
-  }
-};
 
 export const fetchRecents = async (): Promise<TRecentsResult> => {
   const { status, data } = await request(`${API_SERVER_URL}/v1/recent`);
