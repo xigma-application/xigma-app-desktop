@@ -5,7 +5,7 @@
   "description": "Xigma desktop app for macOS and Windows",
   "main": "dist/main/index.js",
   "scripts": {
-    "pull:apps": "node scripts/pull-apps.mjs",
+    "build:apps": "node scripts/build-apps.mjs",
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",
     "dist:mac": "npm run build && electron-builder --mac",

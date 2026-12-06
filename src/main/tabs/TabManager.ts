@@ -5,6 +5,7 @@ import { IPC } from '../../shared/constants';
 import { type TAppName, type TTabKind, type TTabsState, type TTabState } from '../../shared/types';
 import { getAppUrl, getUrlApp } from './utils/getAppUrl';
 import { getNextActiveId } from './utils/getNextActiveId';
+import { opensInNewTab } from './utils/opensInNewTab';
 import { getTabBarBounds, getTabViewBounds } from './utils/getTabViewBounds';
 
 type TTab = TTabState & { view: WebContentsView; url: string };
@@ -139,19 +140,19 @@ export class TabManager {
       return { action: 'deny' };
     });
     webContents.on('will-navigate', (event, url) => {
-      const isOtherApp = getUrlApp(url) !== tab.app;
-      if (tab.kind === 'home' && isOtherApp) {
+      if (opensInNewTab(tab.app, url)) {
         event.preventDefault();
         this.openExternalOrApp(url);
       }
     });
+    webContents.on('did-navigate', (_event, url) => this.update(tab, { app: getUrlApp(url) ?? tab.app }));
   }
 
   private openExternalOrApp(url: string): void {
     const app = getUrlApp(url);
     if (app) {
       const { pathname, search, hash } = new URL(url);
-      this.openApp(app as TAppName, `${pathname}${search}${hash}`);
+      this.openApp(app, `${pathname}${search}${hash}`);
       return;
     }
     if (url.startsWith('https://') || url.startsWith('http://')) {

@@ -1,4 +1,4 @@
-export type TAppName = 'files' | 'design' | 'jam' | 'slides' | 'site' | 'buzz' | 'make' | 'spec';
+export type TAppName = 'auth' | 'files' | 'design' | 'jam' | 'slides' | 'site' | 'buzz' | 'make' | 'spec';
 
 export type TTabKind = 'home' | 'newTab' | 'app';
 

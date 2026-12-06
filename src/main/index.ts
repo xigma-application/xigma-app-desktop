@@ -5,7 +5,7 @@ import { DEEP_LINK_SCHEME, IPC } from '../shared/constants';
 import { type TAppName } from '../shared/types';
 import { parseDeepLink } from './deepLink/utils/parseDeepLink';
 import { buildAppMenu } from './menu/buildAppMenu';
-import { handleAppProtocol, registerAppScheme } from './protocol/registerAppProtocol';
+import { startAppServers } from './server/startAppServers';
 import { TabManager } from './tabs/TabManager';
 
 const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : path.join(__dirname, '..', '..', 'resources', 'apps');
@@ -65,12 +65,10 @@ const focusOrCreateWindow = (): void => {
 };
 
 const startApp = async (): Promise<void> => {
-  handleAppProtocol(APPS_ROOT);
+  await startAppServers(APPS_ROOT);
   registerIpc();
   createMainWindow();
 };
-
-registerAppScheme();
 
 if (app.requestSingleInstanceLock()) {
   app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
