@@ -72,8 +72,8 @@ type TXigmaDesktop = {
 };
 ```
 
-The apps feature-detect it. "Open in desktop app" and "Get desktop app" in xigma-app-tools wait on it. The type belongs
-in xigma-app-shared once the apps start using it.
+The apps read it through `getXigmaDesktop()` (null outside the desktop app) and build "Open in desktop app" links
+with `toDesktopLink(url)`, both from `@xigma/utils` in xigma-app-shared, which also holds the `TXigmaDesktop` type.
 
 ## Scripts
 
@@ -86,6 +86,18 @@ in xigma-app-shared once the apps start using it.
 | `npm test` / `test:coverage`                  | Unit tests (vitest)                                             |
 | `npm run typecheck` / `lint` / `format:check` | TypeScript, oxlint, oxfmt                                       |
 
-## Not done yet
+## Releasing
 
-- Signing, notarization and auto-update
+`npm run dist:mac` / `dist:win` build the installers into `release/`: a dmg and zip for Apple silicon and Intel, an NSIS
+installer for Windows x64 and arm64, plus `latest*.yml` for updates. What they need from the environment:
+
+| Variable                                                   | For                                                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `CSC_LINK`, `CSC_KEY_PASSWORD`                             | the signing certificate (.p12, path or base64) and its password; without them the build is unsigned |
+| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | notarization on macOS (hardened runtime, `build/entitlements.mac.plist`)                            |
+| `XIGMA_UPDATE_URL`                                         | the address the installed app checks for updates; serve the contents of `release/` there            |
+
+The app checks that address at start and every 4 hours (packaged builds only), downloads an update in the background
+and installs it on quit; **Check for Updates…** sits in the app menu on macOS and under Help › Troubleshooting on
+Windows. `.github/workflows/release.yml` does the same on a `v*` tag on macOS and Windows runners, given the secrets
+listed at its top, and keeps the installers as the run's artifacts.

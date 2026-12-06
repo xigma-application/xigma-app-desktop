@@ -56,7 +56,7 @@ export type TXigmaShell = {
   createFile: (kind: TFileKind) => void;
 };
 
-// Exposed to every app tab as window.xigmaDesktop.
+// Exposed to every app tab as window.xigmaDesktop; the apps read it through TXigmaDesktop / getXigmaDesktop in @xigma/utils.
 export type TXigmaDesktop = {
   isDesktop: true;
   platform: NodeJS.Platform;

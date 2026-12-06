@@ -1,0 +1,76 @@
+# Builds, signs and notarizes the installers when a v* tag is pushed. The installers and latest*.yml come out as the
+# run's artifacts; serving them at XIGMA_UPDATE_URL is what makes installed apps update.
+#
+# Secrets:
+#   XIGMA_SSH_KEY                  deploy key that can read the xigma-application repos (the apps and their pulls)
+#   XIGMA_UPDATE_URL               where the installers and latest*.yml are served from; baked into the app for updates
+#   CSC_LINK, CSC_KEY_PASSWORD     macOS "Developer ID Application" certificate (.p12, base64) and its password
+#   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID   notarization
+#   WIN_CSC_LINK, WIN_CSC_KEY_PASSWORD                      Windows code-signing certificate and its password
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            release: dist:mac
+          - os: windows-latest
+            release: dist:win
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.XIGMA_SSH_KEY }}
+
+      - name: Check out the desktop app and the apps it bundles side by side
+        shell: bash
+        run: |
+          mkdir -p work && cd work
+          for repo in xigma-app-desktop xigma-app-tools xigma-app-files xigma-app-auth; do
+            git clone --depth 1 "git@github.com:xigma-application/$repo.git"
+          done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install the apps
+        shell: bash
+        working-directory: work
+        run: |
+          for repo in xigma-app-tools xigma-app-files xigma-app-auth xigma-app-desktop; do
+            (cd "$repo" && npm ci)
+          done
+
+      - name: Build the apps in development mode (they talk to localhost)
+        working-directory: work/xigma-app-desktop
+        run: npm run build:apps
+
+      - name: Package, sign and notarize
+        working-directory: work/xigma-app-desktop
+        run: npm run ${{ matrix.release }}
+        env:
+          XIGMA_UPDATE_URL: ${{ secrets.XIGMA_UPDATE_URL }}
+          CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            work/xigma-app-desktop/release/*.dmg
+            work/xigma-app-desktop/release/*.zip
+            work/xigma-app-desktop/release/*.exe
+            work/xigma-app-desktop/release/*.blockmap
+            work/xigma-app-desktop/release/latest*.yml

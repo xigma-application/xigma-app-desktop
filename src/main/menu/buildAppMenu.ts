@@ -1,13 +1,32 @@
 import { app, Menu, type MenuItemConstructorOptions } from 'electron';
 
 import { type TabManager } from '../tabs/TabManager';
+import { checkForUpdatesNow } from '../updates/updates';
 
 const IS_MAC = process.platform === 'darwin';
 
 // Mirrors Figma desktop's menu bar: tabs and windows only, everything else lives in the apps.
 export const buildAppMenu = (tabs: TabManager): void => {
   const template: MenuItemConstructorOptions[] = [
-    ...(IS_MAC ? [{ role: 'appMenu' } as MenuItemConstructorOptions] : []),
+    ...(IS_MAC
+      ? [
+          {
+            label: app.name,
+            submenu: [
+              { role: 'about' },
+              { click: () => void checkForUpdatesNow(), label: 'Check for Updates…' },
+              { type: 'separator' },
+              { role: 'services' },
+              { type: 'separator' },
+              { role: 'hide' },
+              { role: 'hideOthers' },
+              { role: 'unhide' },
+              { type: 'separator' },
+              { role: 'quit' },
+            ],
+          } as MenuItemConstructorOptions,
+        ]
+      : []),
     {
       label: 'File',
       submenu: [
@@ -52,6 +71,7 @@ export const buildAppMenu = (tabs: TabManager): void => {
             { type: 'separator' },
             { click: () => tabs.reloadAll(), label: 'Reload All Tabs' },
             { enabled: false, label: `Version ${app.getVersion()}` },
+            ...(IS_MAC ? [] : [{ click: () => void checkForUpdatesNow(), label: 'Check for Updates…' } as MenuItemConstructorOptions]),
           ],
         },
       ],
