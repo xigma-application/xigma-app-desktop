@@ -5,6 +5,8 @@
   "description": "Xigma desktop app for macOS and Windows",
   "main": "dist/main/index.js",
   "scripts": {
+    "postinstall": "node scripts/brand-dev-electron.mjs",
+    "icon": "electron scripts/icon/render-icon.cjs",
     "build:apps": "node scripts/build-apps.mjs",
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",

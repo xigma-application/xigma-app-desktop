@@ -104,5 +104,13 @@ AirDrop carries the quarantine flag, so macOS calls it damaged; clear the flag o
 xattr -cr /Applications/Xigma.app
 ```
 
+The icon is a white macOS tile with the Xigma mark, like Figma's: `build/icon.png` and `build/icon.icns`, rendered from
+`build/logo.svg` (the mark from xigma-app-shared's assets) by `npm run icon`. electron-builder takes it from `build/`
+for both macOS and Windows.
+
+`postinstall` renames node_modules' `Electron.app` to `Xigma.app`, names it Xigma, gives it the icon and re-signs it ad
+hoc, so `npm start` shows Xigma in the Dock and menu bar, and the browser asks "Open Xigma?" after Google sign-in
+instead of "Open Electron?".
+
 The dev build (`npm start`) and the packaged app share their data folder and single-instance lock, so only one of them
 runs at a time.

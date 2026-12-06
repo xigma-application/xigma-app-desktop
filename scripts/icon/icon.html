@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html,
+      body {
+        width: 1024px;
+        height: 1024px;
+        margin: 0;
+        background: transparent;
+      }
+
+      /* macOS icon grid: an 824 px tile in a 1024 px canvas, corner radius 185, a soft drop shadow. */
+      .Tile {
+        position: absolute;
+        top: 100px;
+        left: 100px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 824px;
+        height: 824px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 185px;
+        background: #ffffff;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      }
+
+      .Tile__logo {
+        width: 460px;
+        height: 460px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="Tile"><img class="Tile__logo" src="../../build/logo.svg" alt="" /></div>
+  </body>
+</html>
