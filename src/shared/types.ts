@@ -2,6 +2,18 @@ export type TAppName = 'auth' | 'files' | 'design' | 'jam' | 'slides' | 'site' |
 
 export type TTabKind = 'home' | 'newTab' | 'app';
 
+export type TFileKind = 'buzz' | 'design' | 'jam' | 'make' | 'site' | 'slides' | 'spec';
+
+export type TRecentFile = {
+  key: string;
+  kind: TFileKind;
+  name: string;
+  thumbnailUrl: string | null;
+  viewedAt: string;
+};
+
+export type TRecentsResult = { status: 'ok'; files: TRecentFile[] } | { status: 'signedOut' } | { status: 'error' };
+
 export type TTabState = {
   id: number;
   kind: TTabKind;
@@ -38,6 +50,10 @@ export type TXigmaShell = {
   toggleTabsMenu: () => void;
   closeTabsMenu: () => void;
   resizeTabsMenu: (height: number) => void;
+  getRecents: () => Promise<TRecentsResult>;
+  // Both replace the calling new tab page with the file, as in Figma.
+  openFile: (file: TRecentFile) => void;
+  createFile: (kind: TFileKind) => void;
 };
 
 // Exposed to every app tab as window.xigmaDesktop.

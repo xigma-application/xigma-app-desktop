@@ -2,7 +2,7 @@ import { type TAppName, type TClosedTabState, type TTabsState, type TTabState } 
 import { APP_LABELS, HOME_ICON } from '../shared';
 import { getShortcutLabel } from '../utils/getShortcutLabel';
 import { getTabTitle } from '../utils/getTabTitle';
-import { matchesQuery } from './utils/matchesQuery';
+import { matchesQuery } from '../utils/matchesQuery';
 
 const menu = document.getElementById('menu') as HTMLElement;
 const search = document.getElementById('search') as HTMLInputElement;

@@ -1,4 +1,4 @@
-import { type BaseWindow, shell, type WebContentsView } from 'electron';
+import { type BaseWindow, shell, type WebContents, type WebContentsView } from 'electron';
 
 import { IPC } from '../../shared/constants';
 import { type TAppName, type TTabKind, type TTabsState, type TTabState } from '../../shared/types';
@@ -70,12 +70,29 @@ export class TabManager {
         id,
         this.activeId,
       );
-      this.tabs = this.tabs.filter((candidate) => candidate.id !== id);
       this.closed.push({ app: tab.app, kind: tab.kind, title: tab.title, url: tab.view.webContents.getURL() || tab.url });
-      this.window.contentView.removeChildView(tab.view);
-      tab.view.webContents.close();
+      this.remove(tab);
       this.activate(this.activeId);
     }
+  }
+
+  // The new tab page turns into the file picked on it, in the same place, as in Figma. It needs another
+  // view because the app tabs get a different preload, and it doesn't go to "Recently closed".
+  replaceTab(sender: WebContents, url: string): void {
+    const tab = this.tabs.find((candidate) => candidate.view.webContents === sender);
+    const app = getUrlApp(url);
+    if (tab && app) {
+      this.add('app', app, url, this.tabs.indexOf(tab));
+      this.remove(tab);
+      this.publish();
+    }
+  }
+
+  // Reads the Home tab's localStorage, e.g. the team picked in the files app.
+  async readHomeStorage(key: string): Promise<string | null> {
+    const home = this.tabs.find((tab) => tab.kind === 'home');
+    const value: unknown = await home?.view.webContents.executeJavaScript(`localStorage.getItem(${JSON.stringify(key)})`).catch(() => null);
+    return typeof value === 'string' ? value : null;
   }
 
   closeActive(): void {
@@ -126,10 +143,10 @@ export class TabManager {
     this.tabBar.webContents.toggleDevTools();
   }
 
-  private add(kind: TTabKind, app: TAppName | null, url: string): void {
+  private add(kind: TTabKind, app: TAppName | null, url: string, index = this.tabs.length): void {
     const view = createView(kind === 'newTab' ? SHELL_PRELOAD : APP_PRELOAD);
     const tab: TTab = { app, id: this.nextId++, isLoading: true, kind, title: '', url, view };
-    this.tabs.push(tab);
+    this.tabs.splice(index, 0, tab);
     this.watch(tab);
     if (url.endsWith('.html') && !getUrlApp(url)) {
       view.webContents.loadFile(url);
@@ -137,6 +154,12 @@ export class TabManager {
       view.webContents.loadURL(url);
     }
     this.activate(tab.id);
+  }
+
+  private remove(tab: TTab): void {
+    this.tabs = this.tabs.filter((candidate) => candidate !== tab);
+    this.window.contentView.removeChildView(tab.view);
+    tab.view.webContents.close();
   }
 
   private watch(tab: TTab): void {

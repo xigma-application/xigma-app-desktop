@@ -1,9 +1,12 @@
 import path from 'node:path';
-import { app, BaseWindow, ipcMain } from 'electron';
+import { app, BaseWindow, ipcMain, type WebContents } from 'electron';
 
 import { DEEP_LINK_SCHEME, IPC } from '../shared/constants';
-import { type TAppName } from '../shared/types';
+import { type TAppName, type TFileKind, type TRecentFile } from '../shared/types';
 import { parseDeepLink } from './deepLink/utils/parseDeepLink';
+import { TEAM_STORAGE_KEY } from './files/constants';
+import { createFile, fetchRecents } from './files/filesApi';
+import { getFileUrl } from './files/utils/getFileUrl';
 import { buildAppMenu } from './menu/buildAppMenu';
 import { startAppServers } from './server/startAppServers';
 import { TabManager } from './tabs/TabManager';
@@ -48,6 +51,13 @@ const createMainWindow = (): void => {
   });
 };
 
+const createAndOpenFile = async (sender: WebContents, kind: TFileKind): Promise<void> => {
+  const file = tabs ? await createFile(kind, await tabs.readHomeStorage(TEAM_STORAGE_KEY)) : null;
+  if (file && tabs) {
+    tabs.replaceTab(sender, getFileUrl(file));
+  }
+};
+
 const registerIpc = (): void => {
   ipcMain.on(IPC.activateTab, (_event, id: number) => tabs?.activate(id));
   ipcMain.on(IPC.closeTab, (_event, id: number) => tabs?.close(id));
@@ -57,6 +67,9 @@ const registerIpc = (): void => {
   ipcMain.on(IPC.toggleTabsMenu, () => tabs?.toggleTabsMenu());
   ipcMain.on(IPC.closeTabsMenu, () => tabs?.closeTabsMenu());
   ipcMain.on(IPC.resizeTabsMenu, (_event, height: number) => tabs?.resizeTabsMenu(height));
+  ipcMain.handle(IPC.getRecents, () => fetchRecents());
+  ipcMain.on(IPC.openFile, (event, file: TRecentFile) => tabs?.replaceTab(event.sender, getFileUrl(file)));
+  ipcMain.on(IPC.createFile, (event, kind: TFileKind) => createAndOpenFile(event.sender, kind));
 };
 
 const focusOrCreateWindow = (): void => {

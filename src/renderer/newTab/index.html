@@ -2,16 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob: http://localhost:* http://127.0.0.1:*"
+    />
     <title>New tab</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="NewTab">
       <div class="NewTab__types" id="types"></div>
-      <input class="NewTab__search" id="search" type="search" placeholder="Search" autofocus />
+      <input class="NewTab__search" id="search" type="text" placeholder="Search" aria-label="Search recent files" autofocus />
       <h2 class="NewTab__heading">Recents</h2>
-      <p class="NewTab__empty">Recent files will show here once the shell talks to the files server.</p>
+      <div class="NewTab__list" id="recents" role="list"></div>
+      <p class="NewTab__message" id="message" hidden></p>
     </main>
     <script src="index.js"></script>
   </body>
