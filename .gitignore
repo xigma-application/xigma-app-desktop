@@ -1,0 +1,12 @@
+node_modules
+dist
+release
+coverage
+*.log
+.DS_Store
+.env
+.claude/settings.local.json
+.claude/RESUME.md
+/.playwright-mcp/
+/resources/apps/*
+!/resources/apps/.gitkeep

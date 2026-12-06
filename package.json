@@ -1,0 +1,66 @@
+{
+  "name": "xigma-app-desktop",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Xigma desktop app for macOS and Windows",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "pull:apps": "node scripts/pull-apps.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "oxlint",
+    "format:check": "oxfmt --check .",
+    "format:write": "oxfmt"
+  },
+  "build": {
+    "appId": "com.xigma.desktop",
+    "productName": "Xigma",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/apps",
+        "to": "apps"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Xigma",
+        "schemes": [
+          "xigma"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "oxfmt": "^0.73.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

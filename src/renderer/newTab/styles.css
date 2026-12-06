@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --pill: #2c2c2c;
+  --pill-hover: #383838;
+  --border: #444444;
+  --focus: #0d99ff;
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    13px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+.NewTab {
+  width: min(640px, calc(100% - 32px));
+  margin: 80px auto 0;
+
+  &__types {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  &__type {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--pill);
+    color: var(--text);
+    font: inherit;
+
+    &:hover {
+      background: var(--pill-hover);
+    }
+  }
+
+  &__icon {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  &__search {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--pill);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+
+    &:focus {
+      border-color: var(--focus);
+    }
+  }
+
+  &__heading {
+    margin: 24px 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__empty {
+    color: var(--text-muted);
+  }
+}

@@ -1,0 +1,94 @@
+import path from 'node:path';
+import { app, BaseWindow, ipcMain } from 'electron';
+
+import { DEEP_LINK_SCHEME, IPC } from '../shared/constants';
+import { type TAppName } from '../shared/types';
+import { parseDeepLink } from './deepLink/utils/parseDeepLink';
+import { buildAppMenu } from './menu/buildAppMenu';
+import { handleAppProtocol, registerAppScheme } from './protocol/registerAppProtocol';
+import { TabManager } from './tabs/TabManager';
+
+const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : path.join(__dirname, '..', '..', 'resources', 'apps');
+
+let tabs: TabManager | null = null;
+const pendingLinks: string[] = [];
+
+const openDeepLink = (link: string): void => {
+  const target = parseDeepLink(link);
+  if (target && tabs) {
+    tabs.openApp(target.app, target.path);
+  }
+};
+
+const queueOrOpenLink = (link: string): void => {
+  if (tabs) {
+    openDeepLink(link);
+    return;
+  }
+  pendingLinks.push(link);
+};
+
+const createMainWindow = (): void => {
+  const window = new BaseWindow({
+    backgroundColor: '#1e1e1e',
+    height: 900,
+    minHeight: 500,
+    minWidth: 800,
+    titleBarOverlay: process.platform === 'darwin' ? false : { color: '#2c2c2c', height: 40, symbolColor: '#ffffff' },
+    titleBarStyle: 'hidden',
+    trafficLightPosition: { x: 14, y: 13 },
+    width: 1440,
+  });
+  tabs = new TabManager(window);
+  buildAppMenu(tabs);
+  tabs.openHome();
+  pendingLinks.splice(0).forEach(openDeepLink);
+  window.on('closed', () => {
+    tabs = null;
+  });
+};
+
+const registerIpc = (): void => {
+  ipcMain.on(IPC.activateTab, (_event, id: number) => tabs?.activate(id));
+  ipcMain.on(IPC.closeTab, (_event, id: number) => tabs?.close(id));
+  ipcMain.on(IPC.openNewTab, () => tabs?.openNewTab());
+  ipcMain.on(IPC.openApp, (_event, target: TAppName, appPath?: string) => tabs?.openApp(target, appPath));
+};
+
+const focusOrCreateWindow = (): void => {
+  const [window] = BaseWindow.getAllWindows();
+  if (window) {
+    window.focus();
+    return;
+  }
+  createMainWindow();
+};
+
+const startApp = async (): Promise<void> => {
+  handleAppProtocol(APPS_ROOT);
+  registerIpc();
+  createMainWindow();
+};
+
+registerAppScheme();
+
+if (app.requestSingleInstanceLock()) {
+  app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+  app.on('open-url', (event, link) => {
+    event.preventDefault();
+    queueOrOpenLink(link);
+  });
+  app.on('second-instance', (_event, argv) => {
+    focusOrCreateWindow();
+    argv.filter((arg) => arg.startsWith(`${DEEP_LINK_SCHEME}://`)).forEach(queueOrOpenLink);
+  });
+  app.on('activate', focusOrCreateWindow);
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
+  });
+  app.whenReady().then(startApp);
+} else {
+  app.quit();
+}

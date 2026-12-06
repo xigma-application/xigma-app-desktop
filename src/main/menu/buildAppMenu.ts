@@ -1,0 +1,60 @@
+import { app, Menu, type MenuItemConstructorOptions } from 'electron';
+
+import { type TabManager } from '../tabs/TabManager';
+
+const IS_MAC = process.platform === 'darwin';
+
+// Mirrors Figma desktop's menu bar: tabs and windows only, everything else lives in the apps.
+export const buildAppMenu = (tabs: TabManager): void => {
+  const template: MenuItemConstructorOptions[] = [
+    ...(IS_MAC ? [{ role: 'appMenu' } as MenuItemConstructorOptions] : []),
+    {
+      label: 'File',
+      submenu: [
+        { accelerator: 'CmdOrCtrl+T', click: () => tabs.openNewTab(), label: 'New Tab' },
+        { accelerator: 'CmdOrCtrl+Shift+O', click: () => tabs.openHome(), label: 'Open File Browser' },
+        { type: 'separator' },
+        { accelerator: 'CmdOrCtrl+W', click: () => tabs.closeActive(), label: 'Close Tab' },
+        { accelerator: 'CmdOrCtrl+Shift+T', click: () => tabs.reopenClosed(), label: 'Reopen Closed Tab' },
+        ...(IS_MAC ? [] : [{ type: 'separator' } as MenuItemConstructorOptions, { role: 'quit' } as MenuItemConstructorOptions]),
+      ],
+    },
+    { role: 'editMenu' },
+    {
+      label: 'View',
+      submenu: [
+        { accelerator: 'CmdOrCtrl+0', label: 'Actual Size', role: 'resetZoom' },
+        { accelerator: 'CmdOrCtrl+=', label: 'Make Larger', role: 'zoomIn' },
+        { accelerator: 'CmdOrCtrl+-', label: 'Make Smaller', role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+    {
+      label: 'Window',
+      submenu: [
+        { role: 'minimize' },
+        { role: 'zoom' },
+        { type: 'separator' },
+        { accelerator: 'Ctrl+Shift+Tab', click: () => tabs.selectRelative(-1), label: 'Select Previous Tab' },
+        { accelerator: 'Ctrl+Tab', click: () => tabs.selectRelative(1), label: 'Select Next Tab' },
+      ],
+    },
+    {
+      role: 'help',
+      submenu: [
+        {
+          label: 'Troubleshooting',
+          submenu: [
+            { accelerator: 'Alt+CmdOrCtrl+I', click: () => tabs.toggleActiveDevTools(), label: 'Toggle Web App Developer Tools' },
+            { click: () => tabs.toggleTabBarDevTools(), label: 'Toggle Tab Bar Developer Tools' },
+            { type: 'separator' },
+            { click: () => tabs.reloadAll(), label: 'Reload All Tabs' },
+            { enabled: false, label: `Version ${app.getVersion()}` },
+          ],
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+};
