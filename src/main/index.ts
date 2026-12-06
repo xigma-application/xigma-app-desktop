@@ -2,6 +2,7 @@ import path from 'node:path';
 import { app, BaseWindow, ipcMain, type WebContents } from 'electron';
 
 import { DEEP_LINK_SCHEME, IPC } from '../shared/constants';
+import { type TNotification, type TRequestDecision } from '../shared/notifications/types';
 import { type TAppName, type TFileKind, type TRecentFile } from '../shared/types';
 import { GoogleSignIn } from './auth/GoogleSignIn';
 import { parseAuthCallback } from './auth/utils/parseAuthCallback';
@@ -10,7 +11,9 @@ import { TEAM_STORAGE_KEY } from './files/constants';
 import { createFile, fetchRecents } from './files/filesApi';
 import { getFileUrl } from './files/utils/getFileUrl';
 import { buildAppMenu } from './menu/buildAppMenu';
+import { NotificationsTray } from './notifications/NotificationsTray';
 import { handlePermissions } from './permissions/handlePermissions';
+import { loadSettings, saveSettings } from './settings/settingsStore';
 import { startAppServers } from './server/startAppServers';
 import { loadTabs } from './tabs/session/tabsStore';
 import { TabManager } from './tabs/TabManager';
@@ -20,9 +23,35 @@ const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : pa
 let tabs: TabManager | null = null;
 const pendingLinks: string[] = [];
 
+const bringWindowForward = (): void => {
+  app.focus({ steal: true });
+  BaseWindow.getAllWindows()[0]?.focus();
+};
+
+const notificationsTray = new NotificationsTray({
+  openHome: (): void => {
+    bringWindowForward();
+    tabs?.openHome();
+  },
+  openUrl: (url): void => {
+    bringWindowForward();
+    tabs?.openUrl(url);
+  },
+});
+
+const setShowInMenuBar = (isShown: boolean): void => {
+  saveSettings({ ...loadSettings(), showInMenuBar: isShown });
+  if (isShown) {
+    notificationsTray.show();
+    return;
+  }
+  notificationsTray.hide();
+};
+
 const finishSignIn = (): void => {
   BaseWindow.getAllWindows()[0]?.focus();
   tabs?.reloadAll();
+  void notificationsTray.refresh();
 };
 
 const googleSignIn = new GoogleSignIn(finishSignIn);
@@ -69,7 +98,7 @@ const createMainWindow = async (): Promise<void> => {
     width: 1440,
   });
   tabs = new TabManager(window, (url) => googleSignIn.start(url));
-  buildAppMenu(tabs);
+  buildAppMenu(tabs, { onShowInMenuBarChange: setShowInMenuBar, showInMenuBar: loadSettings().showInMenuBar });
   await openStartTabs(tabs);
   pendingLinks.splice(0).forEach(openDeepLink);
   window.on('closed', () => {
@@ -94,6 +123,13 @@ const registerIpc = (): void => {
   ipcMain.on(IPC.closeTabsMenu, () => tabs?.closeTabsMenu());
   ipcMain.on(IPC.resizeTabsMenu, (_event, height: number) => tabs?.resizeTabsMenu(height));
   ipcMain.handle(IPC.getRecents, () => fetchRecents());
+  ipcMain.handle(IPC.getNotifications, () => notificationsTray.refresh());
+  ipcMain.on(IPC.markNotificationsRead, (_event, ids?: string[]) => notificationsTray.markRead(ids));
+  ipcMain.on(IPC.answerNotificationRequest, (_event, notification: TNotification, decision: TRequestDecision) =>
+    notificationsTray.answer(notification, decision),
+  );
+  ipcMain.on(IPC.openNotification, (_event, notification: TNotification) => notificationsTray.open(notification));
+  ipcMain.on(IPC.openHomeFromPanel, () => notificationsTray.openHome());
   ipcMain.on(IPC.openFile, (event, file: TRecentFile) => tabs?.replaceTab(event.sender, getFileUrl(file)));
   ipcMain.on(IPC.createFile, (event, kind: TFileKind) => createAndOpenFile(event.sender, kind));
 };
@@ -121,6 +157,9 @@ const startApp = async (): Promise<void> => {
   handlePermissions();
   registerIpc();
   await createMainWindow();
+  if (loadSettings().showInMenuBar) {
+    notificationsTray.show();
+  }
 };
 
 if (app.requestSingleInstanceLock()) {

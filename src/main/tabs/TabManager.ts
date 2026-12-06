@@ -58,6 +58,14 @@ export class TabManager {
     this.add('newTab', null, NEW_TAB_PAGE);
   }
 
+  // A url of one of the apps (e.g. from a notification) in a new tab.
+  openUrl(url: string): void {
+    const app = getUrlApp(url);
+    if (app) {
+      this.add('app', app, url);
+    }
+  }
+
   openApp(app: TAppName, appPath?: string): void {
     this.add('app', app, getAppUrl(app, appPath));
   }

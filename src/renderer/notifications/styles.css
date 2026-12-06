@@ -1,0 +1,279 @@
+:root {
+  color-scheme: dark;
+  --bg: #2c2c2c;
+  --hover: #383838;
+  --selected: #383838;
+  --divider: #444444;
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+  --link: #7cc4f8;
+  --unread: #0d99ff;
+  --primary: #0d99ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    13px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+}
+
+/* Plain CSS, no Sass: BEM elements are flat selectors, since native nesting can't join `&__x`. */
+.Notifications {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.Notifications__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.Notifications__title {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.Notifications__home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+
+.Notifications__home:hover {
+  background: var(--hover);
+}
+
+.Notifications__me,
+.Notifications__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.Notifications__me {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.Notifications__me:empty {
+  display: none;
+}
+
+.Notifications__me img,
+.Notifications__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.Notifications__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.Notifications__tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.Notifications__tab {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.Notifications__tab--selected {
+  background: var(--selected);
+  color: var(--text);
+}
+
+.Notifications__mark-all {
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font-weight: 500;
+}
+
+.Notifications__mark-all:disabled {
+  visibility: hidden;
+}
+
+.Notifications__list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.Notifications__row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.Notifications__row:hover {
+  background: var(--hover);
+}
+
+.Notifications__open {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.Notifications__who {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.Notifications__avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+
+.Notifications__kind {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--text);
+}
+
+.Notifications__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.Notifications__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.Notifications__actor {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Notifications__date {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.Notifications__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.Notifications__dot--unread {
+  background: var(--unread);
+}
+
+.Notifications__subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Notifications__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.Notifications__actions {
+  display: flex;
+  gap: 8px;
+  padding-left: 48px;
+}
+
+.Notifications__action {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+
+.Notifications__action--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.Notifications__message {
+  margin: 24px 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.Notifications__message:empty {
+  display: none;
+}

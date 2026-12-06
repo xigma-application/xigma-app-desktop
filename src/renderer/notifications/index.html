@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob: http://localhost:* http://127.0.0.1:* https:"
+    />
+    <title>Notifications</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="Notifications">
+      <header class="Notifications__header">
+        <h1 class="Notifications__title">All notifications</h1>
+        <button class="Notifications__home" id="home" type="button" title="Open Xigma" aria-label="Open Xigma"></button>
+        <span class="Notifications__me" id="me" aria-hidden="true"></span>
+      </header>
+      <nav class="Notifications__bar">
+        <div class="Notifications__tabs" role="tablist">
+          <button class="Notifications__tab" id="tab-all" type="button" role="tab">All</button>
+          <button class="Notifications__tab" id="tab-unread" type="button" role="tab">Unread</button>
+        </div>
+        <button class="Notifications__mark-all" id="mark-all" type="button">Mark all as read</button>
+      </nav>
+      <div class="Notifications__list" id="list" role="list"></div>
+      <p class="Notifications__message" id="message"></p>
+    </main>
+    <script src="index.js"></script>
+  </body>
+</html>

@@ -56,6 +56,15 @@ Electron grants every permission when nothing decides, so the shell decides: onl
 local fonts (`window.queryLocalFonts()` for the font picker, no prompt), the clipboard, full screen, microphone and
 camera, pointer lock and notifications. Everything else, and every other page, is refused.
 
+### Notifications in the menu bar
+
+As Figma desktop does, Xigma puts its mark in the macOS menu bar (the system tray on Windows): a template image macOS
+tints, with a dot while there are unread notifications. Clicking it opens a panel with the account's notifications from
+`localhost:7810/v1/notifications`, the same texts and links as the files app's bell (`@xigma/website-components`): All
+and Unread, Mark all as read, Accept and Decline on access requests, and Home. Picking one opens the file in a tab and
+marks it read. The list refreshes every minute and on opening; new unread ones also show as system notifications.
+**Preferences › Show Xigma in Menu Bar** turns it off (kept in `settings.json`). The icons come from `npm run icon`.
+
 ### Deep links
 
 `xigma://design/file/abc?node=1` opens `http://localhost:7710/file/abc?node=1` in a new tab.

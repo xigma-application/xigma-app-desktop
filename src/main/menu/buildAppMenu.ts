@@ -5,7 +5,20 @@ import { type TabManager } from '../tabs/TabManager';
 const IS_MAC = process.platform === 'darwin';
 
 // Mirrors Figma desktop's menu bar: tabs and windows only, everything else lives in the apps.
-export const buildAppMenu = (tabs: TabManager): void => {
+type TMenuOptions = { showInMenuBar: boolean; onShowInMenuBarChange: (isShown: boolean) => void };
+
+export const buildAppMenu = (tabs: TabManager, { showInMenuBar, onShowInMenuBarChange }: TMenuOptions): void => {
+  const preferences: MenuItemConstructorOptions = {
+    label: 'Preferences',
+    submenu: [
+      {
+        checked: showInMenuBar,
+        click: (item) => onShowInMenuBarChange(item.checked),
+        label: `Show Xigma in ${IS_MAC ? 'Menu Bar' : 'System Tray'}`,
+        type: 'checkbox',
+      },
+    ],
+  };
   const template: MenuItemConstructorOptions[] = [
     ...(IS_MAC
       ? [
@@ -13,6 +26,8 @@ export const buildAppMenu = (tabs: TabManager): void => {
             label: app.name,
             submenu: [
               { role: 'about' },
+              { type: 'separator' },
+              preferences,
               { type: 'separator' },
               { role: 'services' },
               { type: 'separator' },
@@ -33,6 +48,7 @@ export const buildAppMenu = (tabs: TabManager): void => {
         { type: 'separator' },
         { accelerator: 'CmdOrCtrl+W', click: () => tabs.closeActive(), label: 'Close Tab' },
         { accelerator: 'CmdOrCtrl+Shift+T', click: () => tabs.reopenClosed(), label: 'Reopen Closed Tab' },
+        ...(IS_MAC ? [] : [{ type: 'separator' } as MenuItemConstructorOptions, preferences]),
         ...(IS_MAC ? [] : [{ type: 'separator' } as MenuItemConstructorOptions, { role: 'quit' } as MenuItemConstructorOptions]),
       ],
     },
