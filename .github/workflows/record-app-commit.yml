@@ -7,32 +7,29 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: versions
-  cancel-in-progress: false
-
 jobs:
   record:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
         with:
-          node-version: 22
-      - name: Record the commit in versions.json
-        env:
-          APP_REPO: ${{ github.event.client_payload.repo }}
-          APP_SHA: ${{ github.event.client_payload.sha }}
-        run: node scripts/record-app-commit.mjs "$APP_REPO" "$APP_SHA"
-      - name: Commit and push
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Record the commit in versions.json and push
         env:
           APP_REPO: ${{ github.event.client_payload.repo }}
           APP_SHA: ${{ github.event.client_payload.sha }}
         run: |
-          if git diff --quiet versions.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add versions.json
-          git commit -q -m "XG-DESKTOP: $APP_REPO at ${APP_SHA:0:7}, Xigma $(node -p "require('./versions.json').version")"
-          for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          for attempt in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node scripts/record-app-commit.mjs "$APP_REPO" "$APP_SHA"
+            if git diff --quiet versions.json; then exit 0; fi
+            git commit -q -am "XG-DESKTOP: $APP_REPO at ${APP_SHA:0:7}, Xigma $(node -p "require('./versions.json').version")"
+            git push -q origin HEAD:main && exit 0
+            sleep $((RANDOM % 10 + 3))
+          done
           exit 1
