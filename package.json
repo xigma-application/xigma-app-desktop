@@ -1,7 +1,7 @@
 {
   "name": "xigma-app-desktop",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Xigma desktop app for macOS and Windows",
   "main": "dist/main/index.js",
   "scripts": {
