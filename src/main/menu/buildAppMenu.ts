@@ -5,9 +5,10 @@ import { type TabManager } from '../tabs/TabManager';
 const IS_MAC = process.platform === 'darwin';
 
 // Mirrors Figma desktop's menu bar: tabs and windows only, everything else lives in the apps.
-type TMenuOptions = { showInMenuBar: boolean; onShowInMenuBarChange: (isShown: boolean) => void };
+type TMenuOptions = { showInMenuBar: boolean; onShowInMenuBarChange: (isShown: boolean) => void; onCheckForUpdates: () => void };
 
-export const buildAppMenu = (tabs: TabManager, { showInMenuBar, onShowInMenuBarChange }: TMenuOptions): void => {
+export const buildAppMenu = (tabs: TabManager, { showInMenuBar, onShowInMenuBarChange, onCheckForUpdates }: TMenuOptions): void => {
+  const checkForUpdates: MenuItemConstructorOptions = { click: onCheckForUpdates, label: 'Check for Updates…' };
   const preferences: MenuItemConstructorOptions = {
     label: 'Preferences',
     submenu: [
@@ -26,6 +27,7 @@ export const buildAppMenu = (tabs: TabManager, { showInMenuBar, onShowInMenuBarC
             label: app.name,
             submenu: [
               { role: 'about' },
+              checkForUpdates,
               { type: 'separator' },
               preferences,
               { type: 'separator' },
@@ -77,6 +79,7 @@ export const buildAppMenu = (tabs: TabManager, { showInMenuBar, onShowInMenuBarC
     {
       role: 'help',
       submenu: [
+        ...(IS_MAC ? [] : [checkForUpdates, { type: 'separator' } as MenuItemConstructorOptions]),
         {
           label: 'Troubleshooting',
           submenu: [

@@ -17,6 +17,7 @@ import { loadSettings, saveSettings } from './settings/settingsStore';
 import { startAppServers } from './server/startAppServers';
 import { loadTabs } from './tabs/session/tabsStore';
 import { TabManager } from './tabs/TabManager';
+import { Updater } from './updates/Updater';
 
 const APPS_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'apps') : path.join(__dirname, '..', '..', 'resources', 'apps');
 
@@ -55,6 +56,7 @@ const finishSignIn = (): void => {
 };
 
 const googleSignIn = new GoogleSignIn(finishSignIn);
+const updater = new Updater(() => BaseWindow.getAllWindows()[0]);
 
 // xigma://auth carries the Google sign-in back from the browser; any other xigma:// link opens an app.
 const openDeepLink = (link: string): void => {
@@ -98,7 +100,11 @@ const createMainWindow = async (): Promise<void> => {
     width: 1440,
   });
   tabs = new TabManager(window, (url) => googleSignIn.start(url));
-  buildAppMenu(tabs, { onShowInMenuBarChange: setShowInMenuBar, showInMenuBar: loadSettings().showInMenuBar });
+  buildAppMenu(tabs, {
+    onCheckForUpdates: () => void updater.check(true),
+    onShowInMenuBarChange: setShowInMenuBar,
+    showInMenuBar: loadSettings().showInMenuBar,
+  });
   await openStartTabs(tabs);
   pendingLinks.splice(0).forEach(openDeepLink);
   window.on('closed', () => {
@@ -160,6 +166,7 @@ const startApp = async (): Promise<void> => {
   if (loadSettings().showInMenuBar) {
     notificationsTray.show();
   }
+  updater.start();
 };
 
 if (app.requestSingleInstanceLock()) {

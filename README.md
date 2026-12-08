@@ -112,17 +112,35 @@ npm run dist:mac     # release/mac-arm64/Xigma.app (or mac/ on Intel) and a dmg
 npm run dist:win     # on Windows: an NSIS installer in release/
 ```
 
-### Releases
+### Releases and versions
 
 ```bash
 npm run build:apps   # the apps, in development mode
 npm run release      # Xigma-mac-universal.dmg, Xigma-win-x64.exe and Xigma-win-arm64.exe, released as v<version>
 ```
 
-Bump `version` in `package.json` first: the release is tagged `v<version>` on `main`. The token comes from `GH_TOKEN`
-or `~/.config/xigma/github-token`. `npm run release -- --upload-only` publishes the installers already in `release/`.
+`versions.json` holds the next version, the last released one and the commit of each app repo it was built from. A push
+to `main` in xigma-app-tools, xigma-app-files or xigma-app-auth runs their `Desktop version` workflow, which sends a
+`repository_dispatch` here (token in their `DESKTOP_DISPATCH_TOKEN` secret). The `Record app commit` workflow writes
+that commit into `versions.json` and, if the version was already released, bumps the patch: so the file always says what
+the next release will be and which app commits are waiting for it. Building still happens on a Mac with the sibling
+repos, because the apps need the local @xigma packages.
+
+`npm run release` takes the version from `versions.json` (bumping the patch if it was already released), builds the
+installers with it, writes it to `package.json` and `versions.json` with the local app commits, commits and pushes, then
+creates the release `v<version>` and uploads the installers. The token comes from `GH_TOKEN` or
+`~/.config/xigma/github-token`. `npm run release -- --upload-only` uploads whatever is missing from the last release.
 The file names carry no version, so `releases/latest/download/<name>` always serves the newest one; the website's
 `/download/desktop/mac`, `/win` and `/win-arm` redirect there. The Windows installers are built on macOS too.
+
+### Updates
+
+The packaged app checks the latest release 10 seconds after start and every hour, and from **Check for Updates…** (the
+Xigma menu on macOS, Help on Windows). A newer release with an installer for this machine downloads in the background,
+with progress on the Dock or taskbar icon, then the app asks to restart. On Windows it runs the installer silently and
+starts again. On macOS it mounts the dmg, copies Xigma.app next to it, and after quitting a small script swaps the
+installed bundle and opens it; when the app's folder is not writable it opens the dmg instead. Releases only exist with
+their installers, so a version bumped in `versions.json` is not offered until it is released.
 
 On macOS the app is signed ad hoc (`identity: "-"`, no hardened runtime), which Apple silicon needs to run a modified
 Electron bundle. Copy `Xigma.app` to Applications and open it. A copy that came from another Mac through a download or
