@@ -16,6 +16,11 @@ npm start           # builds the shell and opens it
 `build:apps` expects the sibling repos next to this one (`../xigma-app-tools`, `../xigma-app-files`,
 `../xigma-app-auth`) with their dependencies installed. Pass names to build only some: `npm run build:apps -- design jam`.
 
+Design, Slides, Site and Buzz are builds of one codebase, so most of their files are the same. After a successful build
+`scripts/share-app-files.mjs` moves every file that is identical in two or more apps into `resources/apps/_shared` and
+the app servers look there when a file is not in the app's own folder. That takes the bundled apps from about 1.1 GB to
+under 400 MB.
+
 The apps are built with `NODE_ENV=development` on purpose: `getAppUrl` then points at `http://localhost:<port>`. A
 production build points at the `*.xigma.app` domains instead, which the desktop app must not use.
 
