@@ -3,6 +3,7 @@
 // http://localhost:<port> for the other apps, the API and sign-in, not at the *.xigma.app domains.
 // Usage: npm run build:apps [-- design jam]
 import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -32,6 +33,12 @@ const buildApp = (app) => {
 
 const requested = process.argv.slice(2);
 const apps = requested.length > 0 ? requested : Object.keys(SOURCES);
+if (requested.length === 0) {
+  rmSync(path.join(ROOT, 'resources/apps/_shared'), { recursive: true, force: true });
+}
 const results = apps.map(buildApp);
 console.log(`\n${results.join('\n')}`);
 process.exitCode = results.some((line) => line.includes('failed')) ? 1 : 0;
+if (process.exitCode === 0) {
+  spawnSync('node', [path.join(ROOT, 'scripts/share-app-files.mjs')], { stdio: 'inherit' });
+}

@@ -1,7 +1,7 @@
 {
   "name": "xigma-app-desktop",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.1",
   "description": "Xigma desktop app for macOS and Windows",
   "main": "dist/main/index.js",
   "scripts": {
@@ -12,6 +12,7 @@
     "start": "npm run build && electron .",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
+    "release": "node scripts/release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -61,7 +62,7 @@
     "directories": {
       "output": "release"
     },
-    "artifactName": "Xigma-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Xigma-${os}-${arch}.${ext}",
     "nsis": {
       "oneClick": false,
       "perMachine": false,

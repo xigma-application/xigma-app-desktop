@@ -4,6 +4,7 @@ export const DEEP_LINK_SCHEME = 'xigma';
 export const TAB_BAR_HEIGHT = 40;
 export const TABS_MENU_WIDTH = 300;
 export const RECENTLY_CLOSED_LIMIT = 10;
+export const SHARED_APP_FILES = '_shared';
 export const IPC = {
   activateTab: 'tabs:activate',
   answerNotificationRequest: 'notifications:answer',

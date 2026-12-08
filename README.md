@@ -92,18 +92,32 @@ with `toDesktopLink(url)`, both from `@xigma/utils` in xigma-app-shared, which a
 | `npm run build`                               | Bundle main, preloads and shell pages into `dist/` with esbuild |
 | `npm run build:apps`                          | Build the apps in development mode into `resources/apps`        |
 | `npm run dist:mac` / `dist:win`               | Build the app locally into `release/` (see below)               |
+| `npm run release`                             | Build every installer and publish them as a GitHub release      |
 | `npm test` / `test:coverage`                  | Unit tests (vitest)                                             |
 | `npm run typecheck` / `lint` / `format:check` | TypeScript, oxlint, oxfmt                                       |
 
 ## Building the app
 
-The app is built locally and never published: no Apple notarization, no update server.
+The app is built locally: no Apple notarization, no update server. `npm run release` publishes it as a GitHub release
+of this repo.
 
 ```bash
 npm run build:apps   # the apps, in development mode
 npm run dist:mac     # release/mac-arm64/Xigma.app (or mac/ on Intel) and a dmg
 npm run dist:win     # on Windows: an NSIS installer in release/
 ```
+
+### Releases
+
+```bash
+npm run build:apps   # the apps, in development mode
+npm run release      # Xigma-mac-universal.dmg, Xigma-win-x64.exe and Xigma-win-arm64.exe, released as v<version>
+```
+
+Bump `version` in `package.json` first: the release is tagged `v<version>` on `main`. The token comes from `GH_TOKEN`
+or `~/.config/xigma/github-token`. `npm run release -- --upload-only` publishes the installers already in `release/`.
+The file names carry no version, so `releases/latest/download/<name>` always serves the newest one; the website's
+`/download/desktop/mac`, `/win` and `/win-arm` redirect there. The Windows installers are built on macOS too.
 
 On macOS the app is signed ad hoc (`identity: "-"`, no hardened runtime), which Apple silicon needs to run a modified
 Electron bundle. Copy `Xigma.app` to Applications and open it. A copy that came from another Mac through a download or

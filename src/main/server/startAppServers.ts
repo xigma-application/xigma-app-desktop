@@ -3,10 +3,10 @@ import { stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import path from 'node:path';
 
-import { APP_NAMES, APP_PORTS } from '../../shared/constants';
+import { APP_NAMES, APP_PORTS, SHARED_APP_FILES } from '../../shared/constants';
 import { type TAppName } from '../../shared/types';
 import { getContentType } from './utils/getContentType';
-import { resolveStaticFile } from './utils/resolveStaticFile';
+import { findStaticFile } from './utils/findStaticFile';
 
 const isFile = (filePath: string): Promise<boolean> =>
   stat(filePath).then(
@@ -19,13 +19,13 @@ const sendFile = (response: ServerResponse, filePath: string): void => {
   createReadStream(filePath).pipe(response);
 };
 
-const serveRequest = async (appRoot: string, request: IncomingMessage, response: ServerResponse): Promise<void> => {
-  const filePath = resolveStaticFile(appRoot, request.url ?? '/');
+const serveRequest = async (appRoots: string[], request: IncomingMessage, response: ServerResponse): Promise<void> => {
+  const filePath = await findStaticFile(appRoots, request.url ?? '/', isFile);
   if (filePath === null) {
     response.writeHead(404).end();
     return;
   }
-  sendFile(response, (await isFile(filePath)) ? filePath : path.join(appRoot, 'index.html'));
+  sendFile(response, filePath);
 };
 
 // Both loopback addresses, because "localhost" may resolve to either: a dev server on 127.0.0.1 and the
@@ -41,7 +41,8 @@ const listenOn = (server: Server, port: number, host: string): Promise<boolean> 
 // A port busy on either address means that app's Vite dev server is running: the tab then loads it instead.
 const listen = async (app: TAppName, appsRoot: string): Promise<string> => {
   const appRoot = path.join(appsRoot, app);
-  const servers = LOOPBACK_HOSTS.map(() => createServer((request, response) => serveRequest(appRoot, request, response)));
+  const appRoots = [appRoot, path.join(appsRoot, SHARED_APP_FILES)];
+  const servers = LOOPBACK_HOSTS.map(() => createServer((request, response) => serveRequest(appRoots, request, response)));
   const bound = await Promise.all(servers.map((server, index) => listenOn(server, APP_PORTS[app], LOOPBACK_HOSTS[index])));
   if (bound.every(Boolean)) {
     return `${app}: serving ${appRoot} on ${APP_PORTS[app]}`;
