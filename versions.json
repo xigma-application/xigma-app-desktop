@@ -2,7 +2,7 @@
   "version": "0.1.3",
   "released": "0.1.2",
   "apps": {
-    "xigma-app-tools": "48408c6c916f75990a11118b0ddfb32e317f6059",
+    "xigma-app-tools": "3b41daa41fe1a41bde24c64bc30282ae49913416",
     "xigma-app-files": "deb07aee1150922736cf44cf2dfb0e69797251e4",
     "xigma-app-auth": "83236e84ba95b61b080246d750ea2a1e78b3ba3d"
   }
