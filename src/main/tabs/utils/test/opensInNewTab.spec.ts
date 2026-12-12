@@ -8,6 +8,11 @@ describe('opensInNewTab', () => {
     expect(opensInNewTab('files', 'http://localhost:7710/file/abc')).toBe(true);
   });
 
+  it('opens Weave linked from Home in a new tab', () => {
+    // result
+    expect(opensInNewTab('files', 'http://localhost:7719/weave/w1')).toBe(true);
+  });
+
   it('keeps sign-in in the same tab', () => {
     // result
     expect(opensInNewTab('files', 'http://localhost:7725/login')).toBe(false);

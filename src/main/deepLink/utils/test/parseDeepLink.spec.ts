@@ -13,6 +13,11 @@ describe('parseDeepLink', () => {
     expect(parseDeepLink('xigma://jam')).toEqual({ app: 'jam', path: '/' });
   });
 
+  it('opens a Weave file', () => {
+    // result
+    expect(parseDeepLink('xigma://weave/weave/w1/Moodboard')).toEqual({ app: 'weave', path: '/weave/w1/Moodboard' });
+  });
+
   it('ignores another scheme', () => {
     // result
     expect(parseDeepLink('https://design/file/abc')).toBeNull();

@@ -13,6 +13,11 @@ describe('getFileUrl', () => {
     expect(getFileUrl({ key: 'k 1', kind: 'jam', name: 'Retro' })).toBe('http://localhost:7711/board/k%201/Retro');
   });
 
+  it('opens a Weave file in Weave', () => {
+    // result
+    expect(getFileUrl({ key: 'w1', kind: 'weave', name: 'Moodboard' })).toBe('http://localhost:7719/weave/w1/Moodboard');
+  });
+
   it('turns every character but letters and digits into a dash, as in Figma', () => {
     // result
     expect(getFileUrl({ key: 'p1', kind: 'slides', name: 'Untitled (Copy)' })).toBe('http://localhost:7714/slides/p1/Untitled--Copy-');

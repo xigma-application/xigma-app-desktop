@@ -11,6 +11,7 @@ const APP_PORTS = {
   site: 7718,
   slides: 7714,
   spec: 7712,
+  weave: 7719,
 };
 
 const getAppOfUrl = (url) => {

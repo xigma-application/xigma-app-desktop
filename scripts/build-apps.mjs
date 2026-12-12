@@ -18,6 +18,7 @@ const SOURCES = {
   buzz: 'xigma-app-tools/apps/buzz',
   make: 'xigma-app-tools/apps/make',
   spec: 'xigma-app-tools/apps/spec',
+  weave: 'xigma-app-tools/apps/weave',
 };
 
 const buildApp = (app) => {

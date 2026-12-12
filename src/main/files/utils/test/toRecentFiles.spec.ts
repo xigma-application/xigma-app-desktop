@@ -24,6 +24,13 @@ describe('toRecentFiles', () => {
     ]);
   });
 
+  it('keeps Weave files', () => {
+    // result
+    expect(toRecentFiles([row('w', '2026-12-01T10:00:00Z', { kind: 'weave' })])).toEqual([
+      { key: 'w', kind: 'weave', name: 'File w', thumbnailUrl: null, viewedAt: '2026-12-01T10:00:00Z' },
+    ]);
+  });
+
   it('drops rows of an unknown kind or with missing fields', () => {
     // result
     expect(toRecentFiles([row('a', '2026-12-01T10:00:00Z', { kind: 'video' }), { key: 'b' }])).toEqual([]);

@@ -39,6 +39,7 @@ export const APP_PORTS: Record<TAppName, number> = {
   site: 7718,
   slides: 7714,
   spec: 7712,
+  weave: 7719,
 };
 
 export const APP_NAMES = Object.keys(APP_PORTS) as TAppName[];

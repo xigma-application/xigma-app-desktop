@@ -1,10 +1,10 @@
 import { type TNotification, type TNotificationsState, type TRequestDecision } from './notifications/types';
 
-export type TAppName = 'auth' | 'files' | 'design' | 'jam' | 'slides' | 'site' | 'buzz' | 'make' | 'spec';
+export type TAppName = 'auth' | 'files' | 'design' | 'jam' | 'slides' | 'site' | 'buzz' | 'make' | 'spec' | 'weave';
 
 export type TTabKind = 'home' | 'newTab' | 'app';
 
-export type TFileKind = 'buzz' | 'design' | 'jam' | 'make' | 'site' | 'slides' | 'spec';
+export type TFileKind = 'buzz' | 'design' | 'jam' | 'make' | 'site' | 'slides' | 'spec' | 'weave';
 
 export type TRecentFile = {
   key: string;

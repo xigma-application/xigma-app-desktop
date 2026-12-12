@@ -21,4 +21,5 @@ export const APP_LABELS: Record<TAppName, { label: string; color: string }> = {
   site: { color: '#5551ff', label: 'Site' },
   slides: { color: '#ff7237', label: 'Slides' },
   spec: { color: '#7a8099', label: 'Spec' },
+  weave: { color: '#ffffff', label: 'Weave' },
 };

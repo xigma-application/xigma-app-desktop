@@ -3,7 +3,7 @@ import { APP_LABELS } from '../shared';
 import { getRelativeTime } from '../utils/getRelativeTime';
 import { matchesQuery } from '../utils/matchesQuery';
 
-const NEW_FILE_KINDS: TFileKind[] = ['design', 'jam', 'slides', 'site', 'buzz', 'make', 'spec'];
+const NEW_FILE_KINDS: TFileKind[] = ['design', 'jam', 'slides', 'site', 'buzz', 'make', 'spec', 'weave'];
 const MESSAGES: Record<Exclude<TRecentsResult['status'], 'ok'> | 'empty' | 'noMatch' | 'loading', string> = {
   empty: 'Files you open will show here.',
   error: "Couldn't load recent files. Check that the API server is running.",
